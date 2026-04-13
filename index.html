@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>हिन्दी शब्द-युग्म परीक्षा (50 Questions)</title>
+    <style>
+        :root { --primary: #1e3799; --accent: #eb2f06; --success: #27ae60; --danger: #e74c3c; }
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #2c3e50; color: #333; }
+        .overlay { background: linear-gradient(rgba(30, 55, 153, 0.9), rgba(30, 55, 153, 0.9)), url('https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=1000') no-repeat center center fixed; background-size: cover; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; }
+        header { color: white; text-align: center; margin-bottom: 20px; }
+        .quiz-card { background: white; width: 100%; max-width: 700px; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative; box-sizing: border-box; }
+        .timer-box { position: absolute; top: 15px; right: 15px; background: #fff1f0; border: 2px solid var(--accent); padding: 5px 12px; border-radius: 10px; color: var(--accent); font-weight: bold; font-size: 20px; }
+        .q-text { font-size: 22px; font-weight: bold; margin: 30px 0 20px; text-align: left; line-height: 1.4; }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .opt { padding: 12px; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; text-align: left; font-size: 17px; background: #f9f9f9; }
+        .opt.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        .controls { display: flex; justify-content: space-between; margin-top: 25px; }
+        .btn { padding: 12px 25px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .btn-prev { background: #7f8c8d; color: white; }
+        .btn-next { background: var(--success); color: white; }
+        .analysis-item { border-bottom: 1px solid #eee; padding: 15px 0; text-align: left; }
+        .correct-ans { color: var(--success); font-weight: bold; }
+        .wrong-ans { color: var(--danger); font-weight: bold; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <header>
+        <h1>हिन्दी शब्द-युग्म परीक्षा</h1>
+        <p>Total Questions: 50</p>
+    </header>
+
+    <div class="quiz-card" id="quiz-area">
+        <div class="timer-box">⏳ <span id="timer">25</span>s</div>
+        <div style="font-weight:bold; color: #666; text-align: left;">प्रश्न संख्या: <span id="q-num">1</span></div>
+        <div class="q-text" id="q-text">लोड हो रहा है...</div>
+        <div id="options-grid" class="options-grid"></div>
+        <div class="controls">
+            <button class="btn btn-prev" onclick="changeQ(-1)">Previous</button>
+            <button class="btn btn-next" onclick="changeQ(1)">Save & Next</button>
+        </div>
+    </div>
+
+    <div class="quiz-card hidden" id="result-area">
+        <div style="text-align: center;">
+            <h2>परीक्षा पूर्ण! 🏆</h2>
+            <p style="font-size: 30px;">स्कोर: <span id="final-score">0</span> / 50</p>
+            <button class="btn btn-next" onclick="showAnalysis()" style="background: var(--primary); width: 100%; margin-bottom: 10px; color: white;">Analysis (विश्लेषण)</button>
+            <button class="btn btn-prev" onclick="location.reload()" style="width: 100%;">फिर से शुरू करें</button>
+        </div>
+    </div>
+
+    <div class="quiz-card hidden" id="analysis-area">
+        <h3>Answer Key</h3>
+        <div id="analysis-list" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;"></div>
+        <button class="btn btn-prev" onclick="location.reload()" style="width: 100%;">Home</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "'मणि-मणी' शब्द-युग्म का सही अर्थ है-", o: ["रत्न-सर्प", "नशा-शराब", "आधार-कीमत", "रस-लय"], a: "रत्न-सर्प" },
+        { q: "'सुरभि-सुरभी' शब्द-युग्म के सही अर्थ का चयन कीजिए-", o: ["गंध-गाय", "पतंगा-रात्रि", "दूध-बकरी", "मुकुट-मूँगा"], a: "गंध-गाय" },
+        { q: "'रत-रति' शब्द का सही अर्थ है-", o: ["प्रेम-लीन", "लय-राग", "राग-लय", "लीन-प्रेम"], a: "लीन-प्रेम" },
+        { q: "'गत-गति' का क्रमशः सही अर्थ प्रकट करने वाला शब्द युग्म है-", o: ["बीता हुआ-चाल", "बुरा-बीता हुआ", "मापक-नक्षत्र", "चक्र-चाल"], a: "बीता हुआ-चाल" },
+        { q: "निम्नलिखित में से कौन सा शब्द-युग्म सही है?", o: ["अवलम्ब-सहारा, अविलम्ब-शीघ्र", "आकार-खान, आकर-रूप", "कृति-रचना, कुती-रचनाकार", "अम्ब-जल, अम्बू-माता"], a: "अवलम्ब-सहारा, अविलम्ब-शीघ्र" },
+        { q: "निम्नलिखित में 'आदि' और 'आदी' का अर्थ है-", o: ["मानसिक कष्ट, आधा", "आरम्भ, अभ्यस्त", "आदत, आरम्भ", "प्राचीन, आभास"], a: "आरम्भ, अभ्यस्त" },
+        { q: "निम्नलिखित में से कौन सा जोड़ा सही नहीं है?", o: ["अंश-भाग, अंस-कंधा", "अगम-शास्त्र, आगम-जहाँ पहुँचा न जा सके", "दीप-दीपक, द्वीप-टापू", "अलि-भौरा, आली-सखी"], a: "अगम-शास्त्र, आगम-जहाँ पहुँचा न जा सके" },
+        { q: "'भीति-भित्ति' शब्द-युग्म का सही अर्थ है-", o: ["भय-दीवार", "भय-चित्र", "संकट-चित्र", "चित्र-संकट"], a: "भय-दीवार" },
+        { q: "अशुद्ध अर्थ वाला शब्द-युग्म है-", o: ["प्रणय=प्रेम, परिणय=विवाह", "आशय=हृदय, आश्रय=शरण", "कास=लंबी घास, काँस=खाँसी", "वक्र=तिरछा, वृक=भेड़िया"], a: "आशय=हृदय, आश्रय=शरण" },
+        { q: "अनिष्ट-अनीष्ट का अर्थ-भेद सही नहीं है?", o: ["अनर्थ-निष्ठा रहित", "झरना-बूढ़ा", "किनारा-ग्रास", "विवाह-प्रेम"], a: "अनर्थ-निष्ठा रहित" },
+        { q: "अस्ति-अस्थि का सही अर्थ है-", o: ["विद्यमानता-हड्डी", "हड्डी-विद्यमानता", "सच-झूठ", "झूठ-सच"], a: "विद्यमानता-हड्डी" },
+        { q: "नियत-नीयत का अर्थ है-", o: ["निश्चित-इरादा", "इरादा-निश्चित", "भाग्य-तय", "तय-भाग्य"], a: "निश्चित-इरादा" },
+        { q: "आभरण-आमरण का अर्थ है-", o: ["गहना-मृत्यु तक", "भरण-पोषण", "मरना-जीना", "जीना-मरना"], a: "गहना-मृत्यु तक" },
+        { q: "अज-अजा का अर्थ है-", o: ["ईश्वर-बकरी", "बकरी-ईश्वर", "बेटा-बेटी", "बेटी-बेटा"], a: "ईश्वर-बकरी" },
+        { q: "क्रोड-करोड़ का अर्थ है-", o: ["गोद-संख्या", "संख्या-गोद", "सौ-हजार", "हजार-सौ"], a: "गोद-संख्या" },
+        { q: "भित्ति-भीति का अर्थ है-", o: ["दीवार-भय", "भय-दीवार", "चित्र-डर", "डर-चित्र"], a: "दीवार-भय" },
+        { q: "अलि-अली का अर्थ है-", o: ["भौंरा-सखी", "सखी-भौंरा", "पानी-आग", "आग-पानी"], a: "भौंरा-सखी" },
+        { q: "वसन-व्यसन का अर्थ है-", o: ["कपड़ा-बुरी लत", "बुरी लत-कपड़ा", "घर-बाहर", "बाहर-घर"], a: "कपड़ा-बुरी लत" },
+        { q: "ऋत-ऋतु का अर्थ है-", o: ["सत्य-मौसम", "मौसम-सत्य", "झूठ-मौसम", "मौसम-झूठ"], a: "सत्य-मौसम" },
+        { q: "अनिल-अनल का अर्थ है-", o: ["हवा-आग", "आग-हवा", "पानी-आग", "आग-पानी"], a: "हवा-आग" },
+        { q: "अंश-अंस का अर्थ है-", o: ["भाग-कंधा", "कंधा-भाग", "पूरा-आधा", "आधा-पूरा"], a: "भाग-कंधा" },
+        { q: "अजर-अजिर का अर्थ है-", o: ["देवता-आँगन", "आँगन-देवता", "बूढ़ा-जवान", "जवान-बूढ़ा"], a: "देवता-आँगन" },
+        { q: "तरणि-तरणी का अर्थ है-", o: ["सूर्य-नाव", "नाव-सूर्य", "पानी-हवा", "हवा-पानी"], a: "सूर्य-नाव" },
+        { q: "परुष-पुरुष का अर्थ है-", o: ["कठोर-आदमी", "आदमी-कठोर", "नर-नारी", "नारी-नर"], a: "कठोर-आदमी" },
+        { q: "इति-ईति का अर्थ है-", o: ["समाप्ति-बाधा", "बाधा-समाप्ति", "शुरू-अंत", "अंत-शुरू"], a: "समाप्ति-बाधा" },
+        { q: "अद्य-आद्य का अर्थ है-", o: ["आज-पहला", "पहला-आज", "अभी-कल", "कल-आज"], a: "आज-पहला" },
+        { q: "अब्ज-अब्द का अर्थ है-", o: ["कमल-बादल", "बादल-कमल", "पानी-हवा", "हवा-पानी"], a: "कमल-बादल" },
+        { q: "शक्ल-सकल का अर्थ है-", o: ["टुकड़ा-संपूर्ण", "संपूर्ण-टुकड़ा", "सूरत-नाम", "नाम-सूरत"], a: "टुकड़ा-संपूर्ण" },
+        { q: "दिन-दीन का अर्थ है-", o: ["दिवस-गरीब", "गरीब-दिवस", "सुबह-शाम", "शाम-सुबह"], a: "दिवस-गरीब" },
+        { q: "गृह-ग्रह का अर्थ है-", o: ["घर-नक्षत्र", "नक्षत्र-घर", "आंगन-बाहर", "बाहर-आंगन"], a: "घर-नक्षत्र" },
+        { q: "नीर-नीड़ का अर्थ है-", o: ["जल-घोंसला", "घोंसला-जल", "पानी-घर", "घर-पानी"], a: "जल-घोंसला" },
+        { q: "लक्ष-लक्ष्य का अर्थ है-", o: ["लाख-उद्देश्य", "उद्देश्य-लाख", "गिनती-तय", "तय-गिनती"], a: "लाख-उद्देश्य" },
+        { q: "कुल-कूल का अर्थ है-", o: ["वंश-किनारा", "किनारा-वंश", "सब-थोड़ा", "थोड़ा-सब"], a: "वंश-किनारा" },
+        { q: "प्रसाद-प्रासाद का अर्थ है-", o: ["कृपा-महल", "महल-कृपा", "भोग-घर", "घर-भोग"], a: "कृपा-महल" },
+        { q: "अपेक्षा-उपेक्षा का अर्थ है-", o: ["तुलना में-लापरवाही", "लापरवाही-तुलना", "आशा-तिरस्कार", "तिरस्कार-आशा"], a: "तुलना में-लापरवाही" },
+        { q: "कोष-कोश का अर्थ है-", o: ["खजाना-शब्दों का समूह", "शब्द-खजाना", "दूरी-पैसा", "पैसा-दूरी"], a: "खजाना-शब्दों का समूह" },
+        { q: "पवन-पावन का अर्थ है-", o: ["वायु-पवित्र", "पवित्र-वायु", "हवा-साफ", "साफ-हवा"], a: "वायु-पवित्र" },
+        { q: "पुर-पूर का अर्थ है-", o: ["नगर-बाढ़", "बाढ़-नगर", "शहर-पानी", "पानी-शहर"], a: "नगर-बाढ़" },
+        { q: "श्वेत-स्वेद का अर्थ है-", o: ["सफेद-पसीना", "पसीना-सफेद", "साफ-गंदा", "गंदा-साफ"], a: "सफेद-पसीना" },
+        { q: "तरंग-तुरंग का अर्थ है-", o: ["लहर-घोड़ा", "घोड़ा-लहर", "पानी-तेज", "तेज-पानी"], a: "लहर-घोड़ा" },
+        { q: "अन्न-अन्य का अर्थ है-", o: ["अनाज-दूसरा", "दूसरा-अनाज", "खाना-अलग", "अलग-खाना"], a: "अनाज-दूसरा" },
+        { q: "अचल-अचला का अर्थ है-", o: ["पर्वत-पृथ्वी", "पृथ्वी-पर्वत", "स्थिर-चंचल", "चंचल-स्थिर"], a: "पर्वत-पृथ्वी" },
+        { q: "कपिश-कपीश का अर्थ है-", o: ["मटमैला-हनुमान", "हनुमान-मटमैला", "बंदर-राजा", "राजा-बंदर"], a: "मटमैला-हनुमान" },
+        { q: "कृति-कृती का अर्थ है-", o: ["रचना-निपुण", "निपुण-रचना", "कार्य-कर्ता", "कर्ता-कार्य"], a: "रचना-निपुण" },
+        { q: "कटिबंध-कटिबद्ध का अर्थ है-", o: ["कमरबंद-तैयार", "तैयार-कमरबंद", "बेल्ट-खड़ा", "खड़ा-बेल्ट"], a: "कमरबंद-तैयार" },
+        { q: "कर-कारी का अर्थ है-", o: ["हाथ-करने वाला", "करने वाला-हाथ", "टैक्स-काम", "काम-टैक्स"], a: "हाथ-करने वाला" },
+        { q: "उपल-उत्पल का अर्थ है-", o: ["पत्थर-कमल", "कमल-पत्थर", "ओला-फूल", "फूल-ओला"], a: "पत्थर-कमल" },
+        { q: "जठर-जरठ का अर्थ है-", o: ["पेट-बूढ़ा", "बूढ़ा-पेट", "आग-पुराना", "पुराना-आग"], a: "पेट-बूढ़ा" },
+        { q: "निधन-निर्धन का अर्थ है-", o: ["मृत्यु-गरीब", "गरीब-मृत्यु", "अंत-पैसा", "पैसा-अंत"], a: "मृत्यु-गरीब" },
+        { q: "पथ-पथ्य का अर्थ है-", o: ["रास्ता-रोगी का भोजन", "भोजन-रास्ता", "मार्ग-खाना", "खाना-मार्ग"], a: "रास्ता-रोगी का भोजन" }
+    ];
+
+    let currentIdx = 0, timerObj, tLeft = 25, userAns = {};
+
+    function startTimer() {
+        clearInterval(timerObj); tLeft = 25;
+        document.getElementById("timer").innerText = tLeft;
+        timerObj = setInterval(() => {
+            tLeft--; document.getElementById("timer").innerText = tLeft;
+            if (tLeft <= 0) changeQ(1);
+        }, 1000);
+    }
+
+    function loadQ() {
+        const q = quizData[currentIdx];
+        document.getElementById("q-num").innerText = currentIdx + 1;
+        document.getElementById("q-text").innerText = q.q;
+        const grid = document.getElementById("options-grid"); grid.innerHTML = "";
+        q.o.forEach(opt => {
+            const d = document.createElement("div"); d.className = "opt" + (userAns[currentIdx] === opt ? " selected" : "");
+            d.innerText = opt; d.onclick = () => { userAns[currentIdx] = opt; loadQ(); };
+            grid.appendChild(d);
+        });
+        startTimer();
+    }
+
+    function changeQ(s) {
+        if (s === 1 && currentIdx === quizData.length - 1) { showResult(); return; }
+        if (currentIdx + s >= 0 && currentIdx + s < quizData.length) { currentIdx += s; loadQ(); }
+    }
+
+    function showResult() {
+        clearInterval(timerObj);
+        let score = 0; quizData.forEach((q, i) => { if (userAns[i] === q.a) score++; });
+        document.getElementById("quiz-area").classList.add("hidden");
+        document.getElementById("result-area").classList.remove("hidden");
+        document.getElementById("final-score").innerText = score;
+    }
+
+    function showAnalysis() {
+        document.getElementById("result-area").classList.add("hidden");
+        document.getElementById("analysis-area").classList.remove("hidden");
+        const aList = document.getElementById("analysis-list");
+        aList.innerHTML = "";
+        quizData.forEach((q, i) => {
+            const uA = userAns[i] || "Skipped";
+            const isC = (uA === q.a);
+            aList.innerHTML += `<div class="analysis-item"><b>Q${i+1}: ${q.q}</b><br><span class="${isC?'correct-ans':'wrong-ans'}">आपका: ${uA}</span> | <span class="correct-ans">सही: ${q.a}</span></div>`;
+        });
+    }
+
+    loadQ();
+</script>
+</body>
+</html>
